@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Train - Shubh Yatra</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar {
+            background-color: #dc3545; /* Red navbar */
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: white !important;
+        }
+
+        .hero-section {
+            padding: 80px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+        }
+
+        .search-card {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .train-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-radius: 0.75rem;
+            border-left: 5px solid #dc3545;
+        }
+
+        .train-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-lg {
+            font-size: 2.5rem;
+            color: #dc3545;
+        }
+
+        .status-badge {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Shubh Yatra</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('route_page') }}">Route</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('bus_page') }}">Bus</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('train_page') }}">Train</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Find a Train</h1>
+            <p class="lead">Plan your journey by selecting your route.</p>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="container py-5">
+        <div class="card search-card p-4 mb-4">
+            <form id="journeyForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md">
+                        <label for="fromLocation" class="form-label">From</label>
+                        <select id="fromLocation" class="form-select" required>
+                            <option selected disabled value="">Choose...</option>
+                            <option>Central Station</option>
+                            <option>Metro Junction</option>
+                            <option>New Delhi</option>
+                            <option>Dwarka Sec 21</option>
+                        </select>
+                    </div>
+                    <div class="col-md">
+                        <label for="toLocation" class="form-label">To</label>
+                        <select id="toLocation" class="form-select" required>
+                            <option selected disabled value="">Choose...</option>
+                            <option>Central Station</option>
+                            <option>Metro Junction</option>
+                            <option>New Delhi</option>
+                            <option>Dwarka Sec 21</option>
+                        </select>
+                    </div>
+                    <div class="col-md-auto mt-4 mt-md-0">
+                        <button type="submit" class="btn btn-danger w-100">Find Trains</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Results Section (Initially hidden) -->
+        <div id="trainResults" style="display: none;">
+            <h3 class="fw-bold mb-4">Available Trains</h3>
+            <div class="row" id="resultsContainer">
+                <!-- Train cards will be injected here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // Hardcoded data for demonstration
+            const allTrains = [
+                {
+                    id: 'Train 730',
+                    route: 'Suburban Rail',
+                    destination: 'Central Station',
+                    startingPoint: 'Metro Junction',
+                    leavingTime: '11:00 AM',
+                    eta: '20 mins',
+                    duration: '25 mins',
+                    fare: '₹40'
+                },
+                {
+                    id: 'Train 411',
+                    route: 'Metro Express',
+                    destination: 'New Delhi',
+                    startingPoint: 'Dwarka Sec 21',
+                    leavingTime: '01:00 PM',
+                    eta: '15 mins',
+                    duration: '20 mins',
+                    fare: '₹50'
+                },
+                {
+                    id: 'Train 808',
+                    route: 'City Commuter',
+                    destination: 'Metro Junction',
+                    startingPoint: 'Central Station',
+                    leavingTime: '09:30 AM',
+                    eta: '10 mins',
+                    duration: '15 mins',
+                    fare: '₹30'
+                },
+                {
+                    id: 'Train 919',
+                    route: 'Airport Connector',
+                    destination: 'Dwarka Sec 21',
+                    startingPoint: 'New Delhi',
+                    leavingTime: '03:00 PM',
+                    eta: '10 mins',
+                    duration: '15 mins',
+                    fare: '₹60'
+                }
+            ];
+            
+            document.getElementById('journeyForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+    
+                const from = document.getElementById('fromLocation').value;
+                const to = document.getElementById('toLocation').value;
+    
+                // Simple validation
+                if (from === to) {
+                    alert('Starting and destination points cannot be the same!');
+                    return;
+                }
+    
+                // Filter for relevant trains
+                const availableTrains = allTrains.filter(train => 
+                    train.startingPoint === from && train.destination === to
+                );
+    
+                const resultsContainer = document.getElementById('resultsContainer');
+                resultsContainer.innerHTML = ''; // Clear previous results
+    
+                if (availableTrains.length > 0) {
+                    availableTrains.forEach(train => {
+                        const trainCardHtml = `
+                            <div class="col-md-6 mb-4">
+                                <div class="card train-card shadow-sm h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="icon-lg me-3"><i class="fas fa-train"></i></div>
+                                                <div>
+                                                    <h5 class="card-title fw-bold mb-0">${train.id} - ${train.route}</h5>
+                                                    <span class="badge rounded-pill bg-success status-badge">On the way</span>
+                                                </div>
+                                            </div>
+                                            <span class="fw-bold fs-4">${train.fare}</span>
+                                        </div>
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item"><strong>Destination:</strong> ${train.destination}</li>
+                                            <li class="list-group-item"><strong>Starting Point:</strong> ${train.startingPoint}</li>
+                                            <li class="list-group-item"><strong>Leaving Time:</strong> ${train.leavingTime}</li>
+                                            <li class="list-group-item"><strong>Estimated Arrival:</strong> ${train.eta}</li>
+                                            <li class="list-group-item"><strong>Duration:</strong> ${train.duration}</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    resultsContainer.innerHTML += trainCardHtml;
+                    });
+                } else {
+                    resultsContainer.innerHTML = '<div class="col-12"><p class="text-center text-muted">No trains found for this route.</p></div>';
+                }
+                
+                // Show the results section
+                document.getElementById('trainResults').style.display = 'block';
+            });
+        });
+    </script>
+</body>
+
+</html>
